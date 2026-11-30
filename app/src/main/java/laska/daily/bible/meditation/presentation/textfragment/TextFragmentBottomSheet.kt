@@ -331,7 +331,7 @@ class TextFragmentBottomSheet : BottomSheetDialogFragment() {
         } else {
             binding.tv1.text = dialogArguments.reflectionTextIntro
         }
-        binding.tv3.text = Html.fromHtml(dialogArguments.reflectionTextBody)
+        binding.tv3.text = dialogArguments.reflectionTextBody
         if (dialogArguments.date.isEmpty()) {
             binding.dateTv.text = dialogArguments.bibleRef
         } else {
