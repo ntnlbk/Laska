@@ -25,11 +25,9 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import laska.daily.bible.meditation.R
 import laska.daily.bible.meditation.databinding.FragmentMainBinding
-import laska.daily.bible.meditation.domain.usecase.SupportPromptManager
 import laska.daily.bible.meditation.presentation.mainfragment.MainFragmentState.Companion.ERROR_INITIAL
 import laska.daily.bible.meditation.presentation.mainfragment.MainFragmentViewModel.Companion.TOTAL_DAYS_TO_SHOW
 import laska.daily.bible.meditation.presentation.supportfragment.SupportFragmentLaunchMode
-import laska.daily.bible.meditation.presentation.supportfragment.SupportIntroDialogFragment
 import laska.daily.bible.meditation.presentation.textfragment.TextFragmentBottomSheet
 import javax.inject.Inject
 

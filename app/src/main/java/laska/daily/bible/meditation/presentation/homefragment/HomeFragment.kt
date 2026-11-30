@@ -53,6 +53,9 @@ class HomeFragment : Fragment() {
     @Inject
     lateinit var getPopUpStatusUseCase: GetPopUpStatusUseCase
 
+    @Inject
+    lateinit var hotfixDonationsManager: PopupCooldownManager
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -123,8 +126,9 @@ class HomeFragment : Fragment() {
                                     findNavController().navigate(action)
                                 }
                                 viewLifecycleOwner.lifecycleScope.launch {
-                                    if (showCoursesDonationPopUpUseCase()) {
+                                    if (showCoursesDonationPopUpUseCase() && hotfixDonationsManager.canShowPopup()) {
                                         viewModel.popUpShown()
+                                        hotfixDonationsManager.onPopupShown()
                                         val introDialog = SupportIntroDialogFragment.newInstance(
                                             PopUpMode.FIRST_TIME
                                         )
@@ -133,27 +137,38 @@ class HomeFragment : Fragment() {
                                             SupportIntroDialogFragment.TAG
                                         )
                                     } else {
-                                        when(getPopUpStatusUseCase()){
+                                        when (getPopUpStatusUseCase()) {
                                             PopUpMode.FIRST_TIME -> {
-                                                viewModel.popUpShown()
-                                                val introDialog = SupportIntroDialogFragment.newInstance(
-                                                    PopUpMode.FIRST_TIME
-                                                )
-                                                introDialog.show(
-                                                    parentFragmentManager,
-                                                    SupportIntroDialogFragment.TAG
-                                                )
+                                                if (hotfixDonationsManager.canShowPopup()) {
+                                                    hotfixDonationsManager.onPopupShown()
+                                                    viewModel.popUpShown()
+                                                    val introDialog =
+                                                        SupportIntroDialogFragment.newInstance(
+                                                            PopUpMode.FIRST_TIME
+                                                        )
+                                                    introDialog.show(
+                                                        parentFragmentManager,
+                                                        SupportIntroDialogFragment.TAG
+                                                    )
+                                                }
+
                                             }
+
                                             PopUpMode.SECOND_TIME -> {
-                                                viewModel.popUpShown()
-                                                val introDialog = SupportIntroDialogFragment.newInstance(
-                                                    PopUpMode.SECOND_TIME
-                                                )
-                                                introDialog.show(
-                                                    parentFragmentManager,
-                                                    SupportIntroDialogFragment.TAG
-                                                )
+                                                if (hotfixDonationsManager.canShowPopup()) {
+                                                    hotfixDonationsManager.onPopupShown()
+                                                    viewModel.popUpShown()
+                                                    val introDialog =
+                                                        SupportIntroDialogFragment.newInstance(
+                                                            PopUpMode.SECOND_TIME
+                                                        )
+                                                    introDialog.show(
+                                                        parentFragmentManager,
+                                                        SupportIntroDialogFragment.TAG
+                                                    )
+                                                }
                                             }
+
                                             PopUpMode.DO_NOT_SHOW -> {
                                                 // ignore
                                             }
@@ -181,7 +196,8 @@ class HomeFragment : Fragment() {
     }
 
     private suspend fun showDonationsPopup() {
-        if (supportPromptManager.shouldShowPrompt()) {
+        if (supportPromptManager.shouldShowPrompt() && hotfixDonationsManager.canShowPopup()) {
+            hotfixDonationsManager.onPopupShown()
             viewModel.popUpShown()
             val introDialog = SupportIntroDialogFragment.newInstance(
                 PopUpMode.FIRST_TIME
