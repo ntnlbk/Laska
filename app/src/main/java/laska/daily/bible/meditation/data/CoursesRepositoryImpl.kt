@@ -143,15 +143,7 @@ class CoursesRepositoryImpl @Inject constructor(
 
             val newState = when {
                 isCompleted -> EpisodeState.COMPLETED
-                index < 3 -> EpisodeState.AVAILABLE
-                else -> {
-                    val requiredEpisode = sortedEpisodes[index - 3]
-                    if (completedEpisodeIds.contains(requiredEpisode.id)) {
-                        EpisodeState.AVAILABLE
-                    } else {
-                        EpisodeState.LOCKED
-                    }
-                }
+                else -> EpisodeState.AVAILABLE
             }
             episode.copy(state = newState)
         }
