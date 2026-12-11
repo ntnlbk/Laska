@@ -219,6 +219,7 @@ class AnalyticsRepositoryImpl @Inject constructor(
     }
 
     private fun updateUser(updates: HashMap<String, Any>) {
+        android.util.Log.d("FS_WRITE", "user=$userID updates=$updates", Throwable())
         db.collection(FIRESTORE_BASE_COLLECTION_NAME).document(userID)
             .set(updates, SetOptions.merge())
     }
@@ -335,7 +336,7 @@ class AnalyticsRepositoryImpl @Inject constructor(
 
         const val FIELD_SESSION_COUNT = "session_count"
         const val NOT_FROM_BELARUS = "not_from_belarus"
-        const val FIRESTORE_BASE_COLLECTION_NAME = "users"
+        const val FIRESTORE_BASE_COLLECTION_NAME = "users_dev"
         private const val DAILY_REFLECTION_AUDIO_PLAY = "daily_reflection_audio_play"
         private const val DAILY_REFLECTION_AUDIO_COMPLETED = "daily_reflection_audio_completed"
         private const val DAILY_REFLECTION_TEXT = "daily_reflection_text"

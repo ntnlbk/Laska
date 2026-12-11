@@ -40,6 +40,9 @@ class EpisodeTextFragmentBottomSheet : BottomSheetDialogFragment() {
     private var actualSetting: Settings = Settings()
     private var play_button_id: Int = R.drawable.ic_play
     private var pause_button_id: Int = R.drawable.pause_ic
+
+    private var isEpisodeCompletedSent = false
+    private var isScrollListenerAttached = false
     var onPlayClick: (() -> Unit)? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -263,27 +266,28 @@ class EpisodeTextFragmentBottomSheet : BottomSheetDialogFragment() {
     private fun setupViews() {
         binding.playBtn.clipToOutline = true
         val scrollView = binding.scrollView
-        val progressBar = binding.headerProgressBar
-        scrollView.viewTreeObserver.addOnScrollChangedListener {
-            val child = scrollView.getChildAt(0)
+        if (!isScrollListenerAttached) {
+            isScrollListenerAttached = true
+            scrollView.viewTreeObserver.addOnScrollChangedListener {
+                val binding = _binding ?: return@addOnScrollChangedListener
+                val child = binding.scrollView.getChildAt(0) ?: return@addOnScrollChangedListener
+                val totalHeight = child.height - binding.scrollView.height
+                val progress = if (totalHeight > 0) {
+                    (binding.scrollView.scrollY.toFloat() / totalHeight * 100).toInt()
+                } else {
+                    0
+                }
+                binding.headerProgressBar.progress = progress
 
-            val scrollY = scrollView.scrollY
-            val totalHeight = child.height - scrollView.height
-
-            val progress = if (totalHeight > 0) {
-                (scrollY.toFloat() / totalHeight * 100).toInt()
-            } else {
-                0
-            }
-
-            progressBar.progress = progress
-            if(progress >= 90){
-                settingViewModel.episodeCompleted(
-                    dialogArguments.episodeId,
-                    episodeNumber = dialogArguments.episodeNumber,
-                    isLastEpisodeToComplete = dialogArguments.isLastEpisodeToComplete,
-                    courseTitle = dialogArguments.courseTitle
-                )
+                if (progress >= 90 && !isEpisodeCompletedSent) {
+                    isEpisodeCompletedSent = true
+                    settingViewModel.episodeCompleted(
+                        dialogArguments.episodeId,
+                        episodeNumber = dialogArguments.episodeNumber,
+                        isLastEpisodeToComplete = dialogArguments.isLastEpisodeToComplete,
+                        courseTitle = dialogArguments.courseTitle
+                    )
+                }
             }
         }
 
